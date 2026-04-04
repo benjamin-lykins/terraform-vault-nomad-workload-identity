@@ -79,7 +79,10 @@ run "default_role" {
 }
 
 run "default_policy" {
-  command = plan
+  # command = apply so that vault_jwt_auth_backend.nomad.accessor is assigned a
+  # mock value, making vault_policy.nomad_workload.policy fully known and
+  # assertable. mock_provider ensures no real API calls are made.
+  command = apply
 
   assert {
     condition     = vault_policy.nomad_workload.name == "nomad-workloads"
@@ -104,7 +107,7 @@ run "default_policy" {
 }
 
 run "custom_kv_mount_path" {
-  command = plan
+  command = apply
 
   variables {
     kv_mount_path = "kv-v2"

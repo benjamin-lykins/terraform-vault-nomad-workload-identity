@@ -97,6 +97,15 @@ See the full [enterprise example](./examples/enterprise/).
 | `jwt_role_name` | Name of the JWT role |
 | `policy_name` | Name of the Vault policy assigned to workload tokens |
 
+## Running tests
+
+Tests use `mock_provider` and do not make real API calls, but Terraform still needs the provider plugin downloaded to resolve the schema. Run `init` before `test`:
+
+```bash
+terraform init
+terraform test
+```
+
 ## Notes
 
 - **`local = true`** on the JWT backend means it is cluster-local and will not be replicated to Vault performance secondaries. If your Nomad workloads need to authenticate to secondary clusters, you must apply this module against each cluster separately.
