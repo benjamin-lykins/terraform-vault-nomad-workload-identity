@@ -1,0 +1,12 @@
+vault_address = "http://<vault-address>:8200"
+
+# vault_token can be set here or via the VAULT_TOKEN environment variable.
+# vault_token = "hvs.xxx"
+
+# vault_ca_cert_file = "path/to/ca.crt"  # Only needed if Vault uses a private CA
+
+nomad_jwks_url = "http://<nomad-address>:4646/.well-known/jwks.json"
+
+# nomad_jwks_ca_pem = "path/to/nomad-ca.pem"  # Only needed if Nomad uses a private CA
+
+# kv_mount_path = "secret"  # Default — change if your KV engine is mounted elsewhere

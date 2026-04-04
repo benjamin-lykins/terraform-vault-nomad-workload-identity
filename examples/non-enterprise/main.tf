@@ -7,17 +7,15 @@ terraform {
   }
 }
 
-# Configure the Vault provider. Supply the token via the VAULT_TOKEN environment
-# variable rather than hardcoding it.
 provider "vault" {
-  address = "http://<vault-address>:8200"
-  # token = var.vault_token  # Or set VAULT_TOKEN in your environment
-  # ca_cert_file = "path/to/ca.crt"  # Uncomment if Vault uses a private CA
+  address      = var.vault_address
+  token        = var.vault_token
+  ca_cert_file = var.vault_ca_cert_file != "" ? var.vault_ca_cert_file : null
 }
 
 # Enable and mount a KV v2 secrets engine for workloads to read from.
 resource "vault_mount" "secret" {
-  path        = "secret"
+  path        = var.kv_mount_path
   type        = "kv"
   options     = { version = "2" }
   description = "KV v2 secrets engine for Nomad workloads"
@@ -26,17 +24,27 @@ resource "vault_mount" "secret" {
 module "nomad_vault_wi" {
   source = "../../"
 
-  nomad_jwks_url = "http://<nomad-address>:4646/.well-known/jwks.json"
-  # jwks_ca_pem = file("path/to/ca.pem")  # Uncomment if Nomad uses a private CA
+  nomad_jwks_url = var.nomad_jwks_url
+  jwks_ca_pem    = var.nomad_jwks_ca_pem
+  kv_mount_path  = var.kv_mount_path
 
   # vault_namespace is omitted — namespace support is a Vault Enterprise feature.
   # Tokens are issued in the root namespace.
+
+  depends_on = [vault_mount.secret]
 }
 
 output "jwt_auth_backend_path" {
-  value = module.nomad_vault_wi.jwt_auth_backend_path
+  description = "JWT auth backend mount path."
+  value       = module.nomad_vault_wi.jwt_auth_backend_path
 }
 
 output "jwt_role_name" {
-  value = module.nomad_vault_wi.jwt_role_name
+  description = "JWT role name."
+  value       = module.nomad_vault_wi.jwt_role_name
+}
+
+output "policy_name" {
+  description = "Vault policy assigned to Nomad workload tokens."
+  value       = module.nomad_vault_wi.policy_name
 }
